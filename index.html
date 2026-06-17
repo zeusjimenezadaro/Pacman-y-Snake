@@ -1,0 +1,179 @@
+﻿<!doctype html>
+<html lang="es">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Laberinto Gloton</title>
+  <link rel="icon" type="image/svg+xml" href="favicon.svg?v=2">
+  <link rel="stylesheet" href="css/styles.css">
+</head>
+<body id="top">
+  <main class="page">
+    <section class="game-layout">
+      <aside id="menuPanel" class="menu-panel" aria-labelledby="gameTitle">
+        <header class="menu-header">
+          <div>
+            <p class="kicker">Arcade de laberinto</p>
+            <h1 id="gameTitle">Laberinto Gloton</h1>
+            <p class="subtitle">Come puntos, evita fantasmas y guarda el puntaje de los jugadores.</p>
+          </div>
+          <button class="theme-toggle" type="button" aria-label="Cambiar modo dia o noche" aria-pressed="false" data-theme-toggle>&#9790;</button>
+        </header>
+
+        <form id="setupForm" class="setup-form" novalidate>
+          <fieldset class="mode-field">
+            <legend>Modo</legend>
+            <label class="mode-option">
+              <input type="radio" name="mode" value="1" checked>
+              <span>1 jugador</span>
+            </label>
+            <label class="mode-option">
+              <input type="radio" name="mode" value="2">
+              <span>1v1 por turnos</span>
+            </label>
+          </fieldset>
+
+          <div class="field-group">
+            <label for="playerOne">Jugador 1</label>
+            <input id="playerOne" name="playerOne" type="text" autocomplete="off" placeholder="Nombre jugador 1">
+            <p id="playerOneError" class="error-message" hidden>Usa 2 a 16 caracteres: letras, numeros y espacios.</p>
+          </div>
+
+          <div id="playerTwoGroup" class="field-group" hidden>
+            <label for="playerTwo">Jugador 2</label>
+            <input id="playerTwo" name="playerTwo" type="text" autocomplete="off" placeholder="Nombre jugador 2">
+            <p id="playerTwoError" class="error-message" hidden>Usa otro nombre valido para el jugador 2.</p>
+          </div>
+
+          <div id="messageBox" class="message-box" aria-live="polite">Carga jugadores y presiona iniciar.</div>
+
+          <div class="action-row">
+            <button class="primary-button" type="submit">Iniciar</button>
+            <button id="resumeGameButton" class="secondary-button" type="button" hidden>Volver al juego</button>
+          </div>
+        </form>
+
+        <div class="side-panel">
+          <section class="controls-box" aria-label="Controles">
+            <p><strong>Mover:</strong> W A S D</p>
+            <p><strong>Tambien:</strong> flechas</p>
+            <p><strong>Pausa:</strong> espacio</p>
+            <p><strong>Menu:</strong> Esc</p>
+          </section>
+
+          <section class="ranking-box" aria-labelledby="rankingTitle">
+            <div class="ranking-head">
+              <h2 id="rankingTitle">Top puntajes</h2>
+              <button id="clearRankingButton" class="text-button" type="button">Limpiar</button>
+            </div>
+            <div id="rankingList" class="ranking-list" aria-live="polite"></div>
+          </section>
+        </div>
+      </aside>
+
+      <section class="board-panel" aria-label="Tablero de Laberinto Gloton">
+        <div id="gameHud" class="hud" aria-live="polite">
+          <article class="score-card player-one-card">
+            <span id="nameOne">J1</span>
+            <strong id="scoreOne">0</strong>
+            <small id="livesOne">Vidas 3</small>
+          </article>
+          <article id="playerTwoCard" class="score-card player-two-card" hidden>
+            <span id="nameTwo">J2</span>
+            <strong id="scoreTwo">0</strong>
+            <small id="livesTwo">Vidas 3</small>
+          </article>
+          <article class="score-card status-card">
+            <span>Estado</span>
+            <strong id="gameState">Listo</strong>
+            <small id="pelletCounter">0 puntos</small>
+          </article>
+          <article class="score-card level-card">
+            <span>Nivel</span>
+            <strong id="levelText">1</strong>
+            <small id="levelHint">Inicio</small>
+          </article>
+          <div class="hud-actions">
+            <button id="pauseButton" class="hud-button" type="button">Pausar</button>
+            <button id="resetButton" class="hud-button" type="button">Reiniciar</button>
+            <button id="menuButton" class="hud-button" type="button" aria-controls="menuPanel" aria-expanded="false">Menu</button>
+          </div>
+        </div>
+
+        <div id="gameProgress" class="level-progress" aria-label="Progreso de nivel">
+          <span id="levelProgressText">0%</span>
+          <div class="level-progress-track">
+            <i id="levelProgressFill"></i>
+          </div>
+        </div>
+
+        <div class="canvas-wrap">
+          <canvas id="gameCanvas" width="532" height="364" tabindex="0" aria-label="Juego Laberinto Gloton. Usa WASD o flechas para mover al jugador activo."></canvas>
+        </div>
+
+        <div id="turnIntroModal" class="turn-intro-modal" role="dialog" aria-modal="true" aria-labelledby="turnIntroTitle" aria-describedby="turnIntroText" hidden>
+          <div class="turn-intro-card">
+            <p class="turn-intro-kicker">Modo 1v1 por turnos</p>
+            <h2 id="turnIntroTitle">Antes de empezar</h2>
+            <p id="turnIntroText">Cada jugador tiene 3 vidas y juega por turnos. Si alguien pierde una vida, cambia el turno y la dificultad sube un poco.</p>
+            <ul class="turn-intro-list">
+              <li>Gana quien consiga mas puntos al final.</li>
+              <li>Los dos jugadores usan los mismos controles.</li>
+              <li>Despues de tocar Entendido hay una cuenta regresiva de 3 segundos.</li>
+            </ul>
+            <button id="turnIntroButton" class="primary-button" type="button">Entendido</button>
+          </div>
+        </div>
+
+        <section class="swipe-help" aria-label="Controles tactiles">
+          <p>Desliza sobre el tablero para moverte.</p>
+        </section>
+
+        <div class="orientation-hint" aria-hidden="true">
+          <span>Gira el celular para jugar mejor</span>
+        </div>
+      </section>
+    </section>
+  </main>
+
+  <div class="floating-actions" role="group" aria-label="Accesos rapidos">
+    <button class="floating-theme-toggle" type="button" aria-label="Cambiar modo dia o noche" aria-pressed="false" data-theme-toggle>&#9790;</button>
+    <a class="back-to-top" href="#top" aria-label="Volver arriba">&#8593;</a>
+  </div>
+
+  <!-- Los scripts estan ordenados por tema. El orden de carga se mantiene porque comparten funciones globales simples. -->
+  <script src="js/validaciones/validar-nombres.js"></script>
+  <script src="js/configuracion/configuracion-general.js"></script>
+  <script src="js/mapas/mapas-y-dificultad.js"></script>
+  <script src="js/monedas-y-premios/frutas-y-poderes.js"></script>
+  <script src="js/configuracion/herramientas-compartidas.js"></script>
+  <script src="js/interfaz/elementos-html.js"></script>
+  <script src="js/partida/leer-mapa.js"></script>
+  <script src="js/partida/estado-partida.js"></script>
+  <script src="js/jugadores/formulario-inicio.js"></script>
+  <script src="js/jugadores/jugadores-y-turnos.js"></script>
+  <script src="js/fantasmas/crear-fantasmas.js"></script>
+  <script src="js/monedas-y-premios/niveles-y-coleccionables.js"></script>
+  <script src="js/partida/iniciar-pausar-menu.js"></script>
+  <script src="js/partida/ciclo-del-juego.js"></script>
+  <script src="js/jugadores/mover-pacman.js"></script>
+  <script src="js/jugadores/movimiento-suave.js"></script>
+  <script src="js/fantasmas/inteligencia-fantasmas.js"></script>
+  <script src="js/partida/choques-vidas-turnos.js"></script>
+  <script src="js/partida/terminar-partida.js"></script>
+  <script src="js/interfaz/panel-puntajes-vidas.js"></script>
+  <script src="js/interfaz/ranking-localstorage.js"></script>
+  <script src="js/interfaz/vista-previa-menu.js"></script>
+  <script src="js/responsive/tablero-responsive.js"></script>
+  <script src="js/responsive/deslizamiento-celular.js"></script>
+  <script src="js/responsive/animacion-continua.js"></script>
+  <script src="js/monedas-y-premios/dibujar-tablero-puntos.js"></script>
+  <script src="js/monedas-y-premios/dibujar-frutas.js"></script>
+  <script src="js/fantasmas/dibujar-pacman-fantasmas.js"></script>
+  <script src="js/renderizado/dibujar-mensajes-ayudas.js"></script>
+  <script src="js/controles/controles-teclado.js"></script>
+  <script src="js/controles/modo-dia-noche-y-subir.js"></script>
+  <script src="js/inicio/conectar-botones-inicio.js"></script>
+</body>
+</html>
+
